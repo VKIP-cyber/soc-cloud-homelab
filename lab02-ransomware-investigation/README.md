@@ -1,4 +1,4 @@
-# Lab 02: Ransomware Investigation in Splunk (BOTS v1)
+ Lab 02: Ransomware Investigation in Splunk (BOTS v1)
 
 **Status:** 🟡 In progress (Q2 of 5 complete)
 **Tools:** Splunk Enterprise · Sysmon · Windows Event Logs · MITRE ATT&CK
