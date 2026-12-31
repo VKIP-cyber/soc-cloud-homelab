@@ -21,11 +21,11 @@ Same SIEM as Lab 01: Splunk in Docker on a Mac mini M4, reached from my MacBook 
 | WinRegistry | Changes to Windows settings | 64,807 |
 | WinEventLog | Logins, security and system events | 48,849 |
 
-![Host log sources](screenshots/01-host-sourcetypes.png)
+![Host log sources](screenshots/Security%20Alert.png)
 
 **Step 2: extract the IP.** Splunk didn't auto-extract the Sysmon fields (the 2016 data format doesn't match the current Sysmon add-on), so I pulled the IP out of the raw XML with `rex`:
 
-![Raw Sysmon XML](screenshots/02-sysmon-raw-xml.png)
+![Raw Sysmon XML](screenshots/Splunk%20Security%20Alert.png)
 
 ```spl
 index=botsv1 host=we8105desk sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
@@ -36,7 +36,7 @@ index=botsv1 host=we8105desk sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon
 
 **Finding:** the infected workstation is **192.168.250.100** (53,106 connections). The other results were noise: localhost (127.0.0.1), broadcast (.255), multicast (224.0.0.252, 239.255.255.250) and IPv6 versions of the same machine.
 
-![Infected host IP](screenshots/03-infected-ip.png)
+![Infected host IP](screenshots/home%20lab%201%20p.png)
 
 ### Q2. What launched the ransomware? ✅
 **Step 1: find rare programs.** Malware runs rarely, so I listed every program that started (Sysmon Event ID 1) on the PC, rarest first. `WINWORD.EXE`, `wscript.exe`, `taskkill.exe` and `PING.EXE` each ran only once.
@@ -50,7 +50,7 @@ index=botsv1 host=we8105desk sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon
 | sort + count
 ```
 
-![Rare programs](screenshots/04-rare-processes.png)
+![Rare programs](04-rare-processes.png)
 
 **Step 2: walk up the process tree.** I extracted each program's parent (`ParentImage`) and command (`CommandLine`) to see who launched what.
 
@@ -64,7 +64,7 @@ index=botsv1 host=we8105desk sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon
 | table _time ParentImage Image CommandLine
 ```
 
-![Word launched cmd](screenshots/05-word-launched-cmd.png)
+![Word launched cmd](05-word-launched-cmd.png)
 
 **Finding:** **Microsoft Word started the attack.** At 16:43:21, `WINWORD.EXE` launched `cmd.exe`, which wrote a heavily obfuscated VBScript to `AppData\Roaming\20429.vbs` and ran it. That pattern means a Word document with a malicious macro. The script downloaded and ran the ransomware, which disguised itself as `osk.exe` (the Windows On-Screen Keyboard name, in the wrong folder).
 
@@ -78,7 +78,7 @@ index=botsv1 host=we8105desk sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon
 | 17:15:12 | osk.exe | The ransomware launched the ransom note `# DECRYPT MY FILES #.vbs` |
 | 17:15:29 | osk.exe | The ransomware deleted itself to cover its tracks |
 
-![Ransom note](screenshots/06-ransom-note.png)
+![Ransom note](06-ransom-note.png)
 
 **Separating noise from the attack:** other `cmd.exe` activity in the same window was legitimate: a **Nessus vulnerability scan** by IT (`tenable_mw_scan…`, `WmiPrvSE.exe` running netsh, netstat and tasklist), the **Splunk Universal Forwarder** running its own checks, and the Intel hotkey helper `hkcmd.exe`.
 
@@ -111,3 +111,4 @@ index=botsv1 host=we8105desk sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon
 
 ## Skills demonstrated
 Splunk SPL (`stats`, `rex`) · endpoint log analysis · Sysmon · Windows Event Logs · raw XML field extraction
+
