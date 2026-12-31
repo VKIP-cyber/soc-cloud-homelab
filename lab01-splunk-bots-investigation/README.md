@@ -10,6 +10,8 @@ I built a Splunk SIEM on my Mac mini and investigated a recorded attack on a com
 - **Mac mini M4 (lab server):** runs Splunk in Docker. The x86 image runs through Rosetta, since Splunk has no free Apple Silicon version.
 - **MacBook Air M5 (workstation):** connects to the lab remotely over Tailscale.
 
+![BOTS v1 data sources](01-botsv1-sourcetypes.png)
+
 ## What happened (2016-08-10)
 
 | Time | Stage | Event | ATT&CK |
@@ -24,6 +26,10 @@ I built a Splunk SIEM on my Mac mini and investigated a recorded attack on a com
 - **Two attacker IPs, one attacker.** One IP scanned and logged in; the other cracked the password and hosted the defacement image. A shared password and the image host linked them.
 - **Weak defaults made it easy.** A default `admin` username, a common password and no lockout let the brute force succeed in about a minute.
 - **Separated real threats from normal traffic.** Joomla's automatic update checks were identified as legitimate and excluded.
+
+![Acunetix scan detected by Suricata](02-acunetix-scan.png)
+![Password reused from two IPs](03-password-two-ips.png)
+![Defacement image download](04-defacement-download.png)
 
 ## Indicators of compromise
 
@@ -46,7 +52,7 @@ index=botsv1 sourcetype=stream:http http_method=POST uri="*admin*"
 
 **Result:** caught the attacker (412 attempts in one 5-minute window) with no false positives. The scanner's 13 attempts stayed below the threshold. Saved as a scheduled Splunk alert that runs every 5 minutes, severity High.
 
-![Detection result](screenshots/03-detection1-results.png)
+![Detection result](05-detection1-results.png)
 
 ## Recommendations
 - Block the attacker IPs and domain, reset the admin password, and restore the site from backup.
@@ -61,3 +67,4 @@ index=botsv1 sourcetype=stream:http http_method=POST uri="*admin*"
 
 ## Skills demonstrated
 Splunk SPL · incident investigation · timeline reconstruction · IOC extraction · MITRE ATT&CK mapping · detection engineering · Docker
+
